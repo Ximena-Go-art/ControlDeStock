@@ -39,22 +39,40 @@ namespace ControlDeStock.Views
             productos = await productoService.GetAllAsync() ?? new List<Producto>();
 
             CbProductos.DataSource = productos;
-            CbProductos.DisplayMember = "nombre";
+            CbProductos.DisplayMember = "nombre"; 
             CbProductos.ValueMember = "_id";
+            
         }
 
         //--*-- Método para obtener los productos y mostrarlos en la grilla --*--//
         private async Task ObtenemosLosMovimientos()
         {
 
-           movimiento = await movimientoService.GetAllAsync()
-                             ?? new List<Movimiento>();
-           GridMovimientosLista.DataSource = movimiento;
+            movimiento = await movimientoService.GetAllAsync()
+                  ?? new List<Movimiento>();
 
-            CbMovimientos.Items.Add("Entrada");
-            CbMovimientos.Items.Add("Salida");
-            CbMovimientos.Items.Add("Devolucion");
-            CbMovimientos.Items.Add("Encargue");
+            if (productos.Count == 0)
+            {
+                productos = await productoService.GetAllAsync()
+                            ?? new List<Producto>();
+            }
+
+            foreach (var mov in movimiento)
+            {
+                var prod = productos.FirstOrDefault(p => p._id == mov.producto);
+
+                mov.NombreProducto = prod != null
+                    ? prod.nombre
+                    : "Producto no encontrado";
+            }
+
+            GridMovimientosLista.DataSource = null;
+            GridMovimientosLista.DataSource = movimiento;
+
+            GridMovimientosLista.Columns["_id"].Visible = false;
+            GridMovimientosLista.Columns["producto"].Visible = false;
+
+            GridMovimientosLista.Columns["NombreProducto"].HeaderText = "Producto";
 
         }
 
@@ -64,8 +82,10 @@ namespace ControlDeStock.Views
             if (GridMovimientosLista.RowCount > 0 &&
         GridMovimientosLista.SelectedRows.Count > 0)
             {
+
                 Movimiento movimientoSeleccionado =
                     (Movimiento)GridMovimientosLista.SelectedRows[0].DataBoundItem;
+                MessageBox.Show(movimientoSeleccionado._id);
 
                 if (movimientoSeleccionado._id is null)
                 {
@@ -89,6 +109,7 @@ namespace ControlDeStock.Views
                         await ObtenemosLosMovimientos();
                     }
                 }
+
             }
         }
 
@@ -130,9 +151,7 @@ namespace ControlDeStock.Views
                 fecha = FechaMovimiento.Value
             };
 
-            Producto productoSeleccionado =
-                productos.FirstOrDefault(
-                    p => p._id == movimientoAGuardar.producto);
+            Producto productoSeleccionado = productos.FirstOrDefault( p => p._id == movimientoAGuardar.producto);
 
             if (productoSeleccionado != null)
             {
@@ -185,8 +204,7 @@ namespace ControlDeStock.Views
 
         private void BtnModificar_Click(object sender, EventArgs e)
         {
-            if (GridMovimientosLista.RowCount > 0 &&
-        GridMovimientosLista.SelectedRows.Count > 0)
+            if (GridMovimientosLista.RowCount > 0 && GridMovimientosLista.SelectedRows.Count > 0)
             {
                 movimientoModificado =
                     (Movimiento)GridMovimientosLista.SelectedRows[0].DataBoundItem;

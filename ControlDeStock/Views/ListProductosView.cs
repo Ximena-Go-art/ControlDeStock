@@ -35,7 +35,11 @@ namespace ControlDeStock.Views
         {
             productos = await productoService.GetAllAsync() ?? new List<Producto>();
             GridProductosList.DataSource = productos;
+            // Ocultar propiedades internas
+            GridProductosList.Columns["_id"].Visible = false;
+
         }
+
 
         //--*-- Método para eliminar un producto seleccionado en la grilla --*--//
         private async void BtnEliminar_Click(object sender, EventArgs e)

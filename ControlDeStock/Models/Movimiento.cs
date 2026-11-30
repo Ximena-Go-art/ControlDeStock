@@ -12,10 +12,15 @@ namespace ControlDeStock.Models
 
         public string? producto { get; set; }
 
+        public string? NombreProducto { get; set; } // Solo para mostrar
+
         public string? tipo_movimiento { get; set; }
 
         public int cantidad { get; set; }
 
         public DateTime fecha { get; set; }
+
+
     }
+
 }

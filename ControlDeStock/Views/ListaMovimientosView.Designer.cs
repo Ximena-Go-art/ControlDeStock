@@ -300,7 +300,8 @@
             Controls.Add(panel1);
             Margin = new Padding(2);
             Name = "ListaMovimientosView";
-            Text = "ListProductosView";
+            StartPosition = FormStartPosition.CenterScreen;
+            Text = "Lista de Movimienos";
             ((System.ComponentModel.ISupportInitialize)GridMovimientosLista).EndInit();
             TabGeneral.ResumeLayout(false);
             TabListaMovimientos.ResumeLayout(false);

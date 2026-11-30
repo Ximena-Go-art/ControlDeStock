@@ -25,23 +25,21 @@ namespace ControlDeStock.Services
         }
         public async Task<bool> DeleteAsync(string _id)
         {
-            // 1. Usamos la URL correcta apuntando al producto específico con su ID
-            string url = $"https://basededatosprueba-43f2.restdb.io/rest/movimiento/{_id}apikey=0eb02941b4157bb3f6f863477b58795b87db6?";
+            
 
             using (HttpClient client = new HttpClient())
             {
-                // 2. Realizamos la petición
-                var respuesta = await client.DeleteAsync(url);
-                // 3. Verificamos si realmente fue exitoso
-                if (respuesta.IsSuccessStatusCode)
+                // 1. Usamos la URL correcta apuntando al producto específico con su ID
+                string url = $"https://basededatosprueba-43f2.restdb.io/rest/movimiento/{_id}?apikey=0eb02941b4157bb3f6f863477b58795b87db6";
+
+                var response = await client.DeleteAsync(url);
+                if (response.IsSuccessStatusCode)
                 {
-                    return true; // SÍ se eliminó
+                    return true;
                 }
                 else
                 {
-                    // Opcional: mostrar qué error dio la API para ayudarte a depurar
-                    string errorDetalle = await respuesta.Content.ReadAsStringAsync();
-                    throw new Exception($"Error al eliminar. Respuesta API: {errorDetalle}");
+                    throw new Exception("Error al eliminar la pelicula");
                 }
             }
         }

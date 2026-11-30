@@ -74,13 +74,13 @@
             GridProductosList.ReadOnly = true;
             GridProductosList.RowHeadersWidth = 62;
             GridProductosList.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            GridProductosList.Size = new Size(458, 223);
+            GridProductosList.Size = new Size(453, 227);
             GridProductosList.TabIndex = 0;
             // 
             // BtnAgregar
             // 
             BtnAgregar.Anchor = AnchorStyles.Right;
-            BtnAgregar.Location = new Point(478, 85);
+            BtnAgregar.Location = new Point(473, 87);
             BtnAgregar.Margin = new Padding(2);
             BtnAgregar.Name = "BtnAgregar";
             BtnAgregar.Size = new Size(78, 25);
@@ -92,7 +92,7 @@
             // BtnModificar
             // 
             BtnModificar.Anchor = AnchorStyles.Right;
-            BtnModificar.Location = new Point(478, 127);
+            BtnModificar.Location = new Point(473, 129);
             BtnModificar.Margin = new Padding(2);
             BtnModificar.Name = "BtnModificar";
             BtnModificar.Size = new Size(78, 25);
@@ -104,7 +104,7 @@
             // BtnEliminar
             // 
             BtnEliminar.Anchor = AnchorStyles.Right;
-            BtnEliminar.Location = new Point(478, 169);
+            BtnEliminar.Location = new Point(473, 171);
             BtnEliminar.Margin = new Padding(2);
             BtnEliminar.Name = "BtnEliminar";
             BtnEliminar.Size = new Size(78, 25);
@@ -115,11 +115,11 @@
             // 
             // BtnSalir
             // 
-            BtnSalir.Anchor = AnchorStyles.Bottom;
-            BtnSalir.Location = new Point(520, 232);
+            BtnSalir.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            BtnSalir.Location = new Point(519, 234);
             BtnSalir.Margin = new Padding(2);
             BtnSalir.Name = "BtnSalir";
-            BtnSalir.Size = new Size(50, 20);
+            BtnSalir.Size = new Size(46, 22);
             BtnSalir.TabIndex = 4;
             BtnSalir.Text = "Salir";
             BtnSalir.UseVisualStyleBackColor = true;
@@ -134,16 +134,16 @@
             TabGeneral.Margin = new Padding(2);
             TabGeneral.Name = "TabGeneral";
             TabGeneral.SelectedIndex = 0;
-            TabGeneral.Size = new Size(587, 287);
+            TabGeneral.Size = new Size(582, 291);
             TabGeneral.TabIndex = 5;
             TabGeneral.Tag = "TabControl";
             // 
             // TabListaProductos
             // 
+            TabListaProductos.Controls.Add(BtnSalir);
             TabListaProductos.Controls.Add(BtnBuscar);
             TabListaProductos.Controls.Add(TxtBuscar);
             TabListaProductos.Controls.Add(GridProductosList);
-            TabListaProductos.Controls.Add(BtnSalir);
             TabListaProductos.Controls.Add(BtnAgregar);
             TabListaProductos.Controls.Add(BtnEliminar);
             TabListaProductos.Controls.Add(BtnModificar);
@@ -151,15 +151,15 @@
             TabListaProductos.Margin = new Padding(2);
             TabListaProductos.Name = "TabListaProductos";
             TabListaProductos.Padding = new Padding(2);
-            TabListaProductos.Size = new Size(579, 259);
+            TabListaProductos.Size = new Size(574, 263);
             TabListaProductos.TabIndex = 0;
             TabListaProductos.Text = "Lista de Productos";
             TabListaProductos.UseVisualStyleBackColor = true;
             // 
             // BtnBuscar
             // 
-            BtnBuscar.Anchor = AnchorStyles.Right;
-            BtnBuscar.Location = new Point(478, 5);
+            BtnBuscar.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            BtnBuscar.Location = new Point(473, 7);
             BtnBuscar.Margin = new Padding(2);
             BtnBuscar.Name = "BtnBuscar";
             BtnBuscar.Size = new Size(78, 25);
@@ -170,9 +170,10 @@
             // 
             // TxtBuscar
             // 
-            TxtBuscar.Location = new Point(6, 5);
+            TxtBuscar.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            TxtBuscar.Location = new Point(6, 7);
             TxtBuscar.Name = "TxtBuscar";
-            TxtBuscar.Size = new Size(301, 23);
+            TxtBuscar.Size = new Size(451, 23);
             TxtBuscar.TabIndex = 7;
             TxtBuscar.TextChanged += TxtBuscar_TextChanged;
             // 
@@ -195,7 +196,7 @@
             TabAgregarModificar.Margin = new Padding(2);
             TabAgregarModificar.Name = "TabAgregarModificar";
             TabAgregarModificar.Padding = new Padding(2);
-            TabAgregarModificar.Size = new Size(579, 259);
+            TabAgregarModificar.Size = new Size(574, 263);
             TabAgregarModificar.TabIndex = 1;
             TabAgregarModificar.Text = "Agregar/Modificar";
             // 
@@ -309,19 +310,20 @@
             panel1.Location = new Point(1, 1);
             panel1.Margin = new Padding(2);
             panel1.Name = "panel1";
-            panel1.Size = new Size(588, 31);
+            panel1.Size = new Size(583, 31);
             panel1.TabIndex = 6;
             // 
             // ListProductosView
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(587, 323);
+            ClientSize = new Size(582, 327);
             Controls.Add(TabGeneral);
             Controls.Add(panel1);
             Margin = new Padding(2);
             Name = "ListProductosView";
-            Text = "ListProductosView";
+            StartPosition = FormStartPosition.CenterScreen;
+            Text = "Lista de Productos";
             ((System.ComponentModel.ISupportInitialize)GridProductosList).EndInit();
             TabGeneral.ResumeLayout(false);
             TabListaProductos.ResumeLayout(false);
