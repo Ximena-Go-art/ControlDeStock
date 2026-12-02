@@ -85,7 +85,7 @@ namespace ControlDeStock.Views
 
                 Movimiento movimientoSeleccionado =
                     (Movimiento)GridMovimientosLista.SelectedRows[0].DataBoundItem;
-                MessageBox.Show(movimientoSeleccionado._id);
+                
 
                 if (movimientoSeleccionado._id is null)
                 {
@@ -238,9 +238,8 @@ namespace ControlDeStock.Views
 
             var movimientosFiltrados = movimiento
                 .Where(m =>
-                    (m.tipo_movimiento ?? "")
-                    .ToLowerInvariant()
-                    .Contains(filtro))
+                    (m.tipo_movimiento ?? "").ToLowerInvariant().Contains(filtro) ||
+                    (m.NombreProducto ?? "").ToLowerInvariant().Contains(filtro))
                 .ToList();
 
             GridMovimientosLista.DataSource = movimientosFiltrados;
