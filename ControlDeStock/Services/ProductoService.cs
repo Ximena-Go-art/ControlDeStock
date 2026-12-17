@@ -1,4 +1,4 @@
-﻿using ControlDeStock.Models;
+using ControlDeStock.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -50,20 +50,23 @@ namespace ControlDeStock.Services
                 }
             }
         }
-        public async Task<bool> UpdateAsync(Producto nuevoProducto)
-        {   // Método para crear un nuevo producto
+                public async Task<bool> UpdateAsync(Producto producto)
+        {
+            if (string.IsNullOrWhiteSpace(producto._id))
+                throw new Exception("El producto no tiene un ID válido");
 
+            string urlById = $"https://basededatosprueba-43f2.restdb.io/rest/producto/{producto._id}?apikey=0eb02941b4157bb3f6f863477b58795b87db6";
             using (HttpClient client = new HttpClient())
             {
-                var response = await client.PostAsJsonAsync(url, nuevoProducto);
+                var response = await client.PutAsJsonAsync(urlById, producto);
                 if (response.IsSuccessStatusCode)
                 {
-                    return true; // Producto creado exitosamente
+                    return true;
                 }
                 else
                 {
                     string errorDetalle = await response.Content.ReadAsStringAsync();
-                    throw new Exception($"Error al crear el producto. Respuesta API: {errorDetalle}");
+                    throw new Exception($"Error al actualizar el producto. Respuesta API: {errorDetalle}");
                 }
             }
         }

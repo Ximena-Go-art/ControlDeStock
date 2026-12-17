@@ -211,6 +211,7 @@
             // 
             // CbMovimientos
             // 
+            CbMovimientos.DropDownStyle = ComboBoxStyle.DropDownList;
             CbMovimientos.FormattingEnabled = true;
             CbMovimientos.Location = new Point(131, 60);
             CbMovimientos.Name = "CbMovimientos";

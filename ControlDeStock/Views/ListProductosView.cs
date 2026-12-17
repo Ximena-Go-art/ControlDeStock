@@ -21,6 +21,7 @@ namespace ControlDeStock.Views
         ProductoService productoService = new();
         List<Producto> productos;
         Producto productoModificado;
+        bool _guardando;
 
         public ListProductosView()
         {
@@ -100,36 +101,51 @@ namespace ControlDeStock.Views
 
         private async void BtnGuardar_Click(object sender, EventArgs e)
         {
-            Producto productoAGuardar = new()
+            if (_guardando) return;
+            _guardando = true;
+            BtnGuardar.Enabled = false;
+            try
             {
-                _id = productoModificado?._id ?? null,
-                nombre = TxtNombre.Text,
-                categoria = TxtCategoria.Text,
-                presio = (int)NumPrecio.Value,
-                stock_actual = (int)NumStockActual.Value
-            };
+                Producto productoAGuardar = new()
+                {
+                    _id = productoModificado?._id ?? null,
+                    nombre = TxtNombre.Text,
+                    categoria = TxtCategoria.Text,
+                    presio = (int)NumPrecio.Value,
+                    stock_actual = (int)NumStockActual.Value
+                };
 
-            bool response;// Variable para almacenar la respuesta de la operación de guardado (agregar o modificar).
+                bool response;
 
-            if (productoModificado != null)
-            {
-                response = await productoService.UpdateAsync(productoAGuardar);
+                if (productoModificado != null)
+                {
+                    response = await productoService.UpdateAsync(productoAGuardar);
+                }
+                else
+                {
+                    response = await productoService.AddAsync(productoAGuardar);
+                }
 
+                if (response)
+                {
+                    MessageBox.Show("Producto guardado correctamente", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    await ObtenemosLosProductos();
+                    LimpiarCampos();
+                    TabGeneral.SelectTab("TabListaProductos");
+                }
+                else
+                {
+                    MessageBox.Show("Error al guardar el producto", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
-            else
+            catch (Exception ex)
             {
-                response = await productoService.AddAsync(productoAGuardar);
+                MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-            if (response)
+            finally
             {
-                MessageBox.Show("Producto guardado correctamente", "Éxito", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                await ObtenemosLosProductos(); // Llamamos al método para obtener los productos y mostrar la grilla actualizada.
-                LimpiarCampos();
-                TabGeneral.SelectTab("TabListaProductos"); // Volvemos a la pestaña de lista de productos después de guardar.
-            }
-            else
-            {
-                MessageBox.Show("Error al agregar la pelicula", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                _guardando = false;
+                BtnGuardar.Enabled = true;
             }
         }
 

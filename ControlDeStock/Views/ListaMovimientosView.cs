@@ -1,4 +1,4 @@
-﻿using ControlDeStock.Models;
+using ControlDeStock.Models;
 using ControlDeStock.Services;
 using System;
 using System.Collections.Generic;
@@ -25,13 +25,28 @@ namespace ControlDeStock.Views
 
         ProductoService productoService = new();
         List<Producto> productos = new();
+        bool _guardando;
 
 
         public ListaMovimientosView()
         {
             InitializeComponent();
-            _ = ObtenemosLosMovimientos();
-            _ = CargarLosProductos();
+            InicializarCombos();
+            _ = CargarDatosIniciales();
+        }
+
+        private void InicializarCombos()
+        {
+            CbMovimientos.Items.Clear();
+            CbMovimientos.Items.Add("Entrada");
+            CbMovimientos.Items.Add("Salida");
+            CbMovimientos.SelectedIndex = -1;
+        }
+
+        private async Task CargarDatosIniciales()
+        {
+            await CargarLosProductos();
+            await ObtenemosLosMovimientos();
         }
 
         private async Task CargarLosProductos()
@@ -41,7 +56,7 @@ namespace ControlDeStock.Views
             CbProductos.DataSource = productos;
             CbProductos.DisplayMember = "nombre"; 
             CbProductos.ValueMember = "_id";
-            
+            CbProductos.SelectedIndex = -1;
         }
 
         //--*-- Método para obtener los productos y mostrarlos en la grilla --*--//
@@ -77,7 +92,7 @@ namespace ControlDeStock.Views
         }
 
         //--*-- Método para eliminar un producto seleccionado en la grilla --*--//
-        private async void BtnEliminar_Click(object sender, EventArgs e)
+                private async void BtnEliminar_Click(object sender, EventArgs e)
         {
             if (GridMovimientosLista.RowCount > 0 &&
         GridMovimientosLista.SelectedRows.Count > 0)
@@ -101,19 +116,30 @@ namespace ControlDeStock.Views
 
                 if (respuesta == DialogResult.Yes)
                 {
-                    if (await movimientoService.DeleteAsync(
-                        movimientoSeleccionado._id))
+                    Producto? productoAfectado = productos.FirstOrDefault(p => p._id == movimientoSeleccionado.producto);
+                    int deltaOriginal = ObtenerDeltaStock(movimientoSeleccionado.tipo_movimiento, movimientoSeleccionado.cantidad);
+                    int deltaReversion = -deltaOriginal;
+
+                    if (productoAfectado != null && deltaReversion != 0)
+                    {
+                        if (!AplicarDeltaAStock(productoAfectado, deltaReversion))
+                        {
+                            MessageBox.Show("No se puede eliminar: el stock quedaría negativo.");
+                            return;
+                        }
+                        await productoService.UpdateAsync(productoAfectado);
+                    }
+
+                    if (await movimientoService.DeleteAsync(movimientoSeleccionado._id))
                     {
                         MessageBox.Show("Movimiento eliminado correctamente");
-
                         await ObtenemosLosMovimientos();
                     }
                 }
 
             }
         }
-
-        //*--*-- Método para navegar a la pestaña de agregar/modificar producto --*--*/    
+//*--*-- Método para navegar a la pestaña de agregar/modificar producto --*--*/    
         private void BtnAgregar_Click(object sender, EventArgs e)
         {
 
@@ -130,69 +156,141 @@ namespace ControlDeStock.Views
 
         }
 
+        private static int ObtenerDeltaStock(string? tipoMovimiento, int cantidad)
+        {
+            if (string.Equals(tipoMovimiento, "Entrada", StringComparison.OrdinalIgnoreCase))
+                return cantidad;
+            if (string.Equals(tipoMovimiento, "Salida", StringComparison.OrdinalIgnoreCase))
+                return -cantidad;
+            return 0;
+        }
+
+        private static bool AplicarDeltaAStock(Producto producto, int delta)
+        {
+            if (producto.stock_actual + delta < 0)
+                return false;
+            producto.stock_actual += delta;
+            return true;
+        }
+
         private async void BtnGuardar_Click(object sender, EventArgs e)
         {
-            if (CbProductos.SelectedValue == null)
+            if (_guardando) return;
+            _guardando = true;
+            BtnGuardar.Enabled = false;
+            try
             {
-                MessageBox.Show("Seleccione un producto");
-                return;
-            }
-
-            Movimiento movimientoAGuardar = new()
-            {
-                _id = movimientoModificado?._id,
-
-                producto = CbProductos.SelectedValue?.ToString(),
-
-                tipo_movimiento = CbMovimientos.Text,
-
-                cantidad = (int)NumCantidad.Value,
-
-                fecha = FechaMovimiento.Value
-            };
-
-            Producto productoSeleccionado = productos.FirstOrDefault( p => p._id == movimientoAGuardar.producto);
-
-            if (productoSeleccionado != null)
-            {
-                if (movimientoAGuardar.tipo_movimiento == "Entrada")
+                if (CbProductos.SelectedValue == null || string.IsNullOrWhiteSpace(CbProductos.SelectedValue.ToString()))
                 {
-                    productoSeleccionado.stock_actual += movimientoAGuardar.cantidad;
+                    MessageBox.Show("Seleccione un producto");
+                    return;
                 }
-                else if (movimientoAGuardar.tipo_movimiento == "Salida")
+                if (string.IsNullOrWhiteSpace(CbMovimientos.Text))
                 {
-                    if (productoSeleccionado.stock_actual < movimientoAGuardar.cantidad)
+                    MessageBox.Show("Seleccione el tipo de movimiento");
+                    return;
+                }
+
+                Movimiento movimientoAGuardar = new()
+                {
+                    _id = movimientoModificado?._id,
+                    producto = CbProductos.SelectedValue?.ToString(),
+                    tipo_movimiento = CbMovimientos.Text,
+                    cantidad = (int)NumCantidad.Value,
+                    fecha = FechaMovimiento.Value
+                };
+
+                if (movimientoAGuardar.cantidad <= 0)
+                {
+                    MessageBox.Show("La cantidad debe ser mayor a 0");
+                    return;
+                }
+
+                Producto? productoNuevo = productos.FirstOrDefault(p => p._id == movimientoAGuardar.producto);
+                if (productoNuevo == null)
+                {
+                    MessageBox.Show("Producto no encontrado");
+                    return;
+                }
+
+                int deltaNuevo = ObtenerDeltaStock(movimientoAGuardar.tipo_movimiento, movimientoAGuardar.cantidad);
+                if (deltaNuevo == 0)
+                {
+                    MessageBox.Show("Tipo de movimiento inválido");
+                    return;
+                }
+
+                bool response;
+                if (movimientoModificado != null)
+                {
+                    Producto? productoAnterior = productos.FirstOrDefault(p => p._id == movimientoModificado.producto);
+                    int deltaAnterior = ObtenerDeltaStock(movimientoModificado.tipo_movimiento, movimientoModificado.cantidad);
+
+                    if (productoAnterior != null && productoAnterior._id == productoNuevo._id)
+                    {
+                        int stockSimulado = productoAnterior.stock_actual - deltaAnterior + deltaNuevo;
+                        if (stockSimulado < 0)
+                        {
+                            MessageBox.Show("Stock insuficiente");
+                            return;
+                        }
+                        productoAnterior.stock_actual = stockSimulado;
+                        await productoService.UpdateAsync(productoAnterior);
+                    }
+                    else
+                    {
+                        if (productoAnterior != null && deltaAnterior != 0)
+                        {
+                            if (!AplicarDeltaAStock(productoAnterior, -deltaAnterior))
+                            {
+                                MessageBox.Show("No se puede modificar: el stock anterior quedaría negativo.");
+                                return;
+                            }
+                            await productoService.UpdateAsync(productoAnterior);
+                        }
+                        if (!AplicarDeltaAStock(productoNuevo, deltaNuevo))
+                        {
+                            MessageBox.Show("Stock insuficiente");
+                            if (productoAnterior != null && deltaAnterior != 0)
+                            {
+                                AplicarDeltaAStock(productoAnterior, deltaAnterior);
+                                await productoService.UpdateAsync(productoAnterior);
+                            }
+                            return;
+                        }
+                        await productoService.UpdateAsync(productoNuevo);
+                    }
+
+                    response = await movimientoService.UpdateAsync(movimientoAGuardar);
+                }
+                else
+                {
+                    if (!AplicarDeltaAStock(productoNuevo, deltaNuevo))
                     {
                         MessageBox.Show("Stock insuficiente");
                         return;
                     }
-
-                    productoSeleccionado.stock_actual -= movimientoAGuardar.cantidad;
+                    await productoService.UpdateAsync(productoNuevo);
+                    response = await movimientoService.AddAsync(movimientoAGuardar);
                 }
 
-                await productoService.UpdateAsync(productoSeleccionado);
+                if (response)
+                {
+                    MessageBox.Show("Movimiento guardado correctamente");
+                    movimientoModificado = null;
+                    await ObtenemosLosMovimientos();
+                    LimpiarCampos();
+                    TabGeneral.SelectTab("TabListaMovimientos");
+                }
             }
-
-            bool response;
-
-            if (movimientoModificado != null)
+            catch (Exception ex)
             {
-                response = await movimientoService.UpdateAsync(movimientoAGuardar);
+                MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-            else
+            finally
             {
-                response = await movimientoService.AddAsync(movimientoAGuardar);
-            }
-
-            if (response)
-            {
-                MessageBox.Show("Movimiento guardado correctamente");
-
-                await ObtenemosLosMovimientos();
-
-                LimpiarCampos();
-
-                TabGeneral.SelectTab("TabListaMovimientos");
+                _guardando = false;
+                BtnGuardar.Enabled = true;
             }
         }
 

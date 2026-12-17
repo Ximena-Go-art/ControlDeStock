@@ -1,4 +1,4 @@
-﻿using ControlDeStock.Models;
+using ControlDeStock.Models;
 using System.Net.Http.Json;
 
 namespace ControlDeStock.Services
@@ -43,20 +43,23 @@ namespace ControlDeStock.Services
                 }
             }
         }
-        public async Task<bool> UpdateAsync(Movimiento nuevoMovimiento)
-        {   // Método para crear un nuevo producto
+                public async Task<bool> UpdateAsync(Movimiento movimiento)
+        {
+            if (string.IsNullOrWhiteSpace(movimiento._id))
+                throw new Exception("El movimiento no tiene un ID válido");
 
+            string urlById = $"https://basededatosprueba-43f2.restdb.io/rest/movimiento/{movimiento._id}?apikey=0eb02941b4157bb3f6f863477b58795b87db6";
             using (HttpClient client = new HttpClient())
             {
-                var response = await client.PostAsJsonAsync(url, nuevoMovimiento);
+                var response = await client.PutAsJsonAsync(urlById, movimiento);
                 if (response.IsSuccessStatusCode)
                 {
-                    return true; // Producto creado exitosamente
+                    return true;
                 }
                 else
                 {
                     string errorDetalle = await response.Content.ReadAsStringAsync();
-                    throw new Exception($"Error al registrar el movimiento. Respuesta API: {errorDetalle}");
+                    throw new Exception($"Error al actualizar el movimiento. Respuesta API: {errorDetalle}");
                 }
             }
         }
