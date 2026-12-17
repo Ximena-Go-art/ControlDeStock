@@ -112,7 +112,7 @@
             // 
             // BtnSalir
             // 
-            BtnSalir.Anchor = AnchorStyles.Bottom;
+            BtnSalir.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
             BtnSalir.Location = new Point(520, 232);
             BtnSalir.Margin = new Padding(2);
             BtnSalir.Name = "BtnSalir";
@@ -155,7 +155,7 @@
             // 
             // BtnBuscar
             // 
-            BtnBuscar.Anchor = AnchorStyles.Right;
+            BtnBuscar.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             BtnBuscar.Location = new Point(478, 5);
             BtnBuscar.Margin = new Padding(2);
             BtnBuscar.Name = "BtnBuscar";
@@ -167,9 +167,10 @@
             // 
             // TxtBuscar
             // 
+            TxtBuscar.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             TxtBuscar.Location = new Point(6, 5);
             TxtBuscar.Name = "TxtBuscar";
-            TxtBuscar.Size = new Size(301, 23);
+            TxtBuscar.Size = new Size(454, 23);
             TxtBuscar.TabIndex = 7;
             TxtBuscar.TextChanged += TxtBuscar_TextChanged;
             // 
