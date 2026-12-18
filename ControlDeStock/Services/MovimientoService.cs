@@ -39,7 +39,8 @@ namespace ControlDeStock.Services
                 }
                 else
                 {
-                    throw new Exception("Error al eliminar la pelicula");
+                    string errorDetalle = await response.Content.ReadAsStringAsync();
+                    throw new Exception($"Error al eliminar el movimiento. Respuesta API: {errorDetalle}");
                 }
             }
         }
@@ -74,7 +75,8 @@ namespace ControlDeStock.Services
                 }
                 else
                 {
-                    throw new Exception("Error al agregar el movimiento");
+                    string errorDetalle = await response.Content.ReadAsStringAsync();
+                    throw new Exception($"Error al agregar el movimiento. Respuesta API: {errorDetalle}");
                 }
             }
         }

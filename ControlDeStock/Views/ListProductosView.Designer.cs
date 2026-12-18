@@ -38,8 +38,6 @@
             BtnBuscar = new Button();
             TxtBuscar = new TextBox();
             TabAgregarModificar = new TabPage();
-            CbMovimientos = new ComboBox();
-            label5 = new Label();
             BtnCancelar = new Button();
             BtnGuardar = new Button();
             label4 = new Label();
@@ -180,8 +178,6 @@
             // TabAgregarModificar
             // 
             TabAgregarModificar.BackColor = Color.Lavender;
-            TabAgregarModificar.Controls.Add(CbMovimientos);
-            TabAgregarModificar.Controls.Add(label5);
             TabAgregarModificar.Controls.Add(BtnCancelar);
             TabAgregarModificar.Controls.Add(BtnGuardar);
             TabAgregarModificar.Controls.Add(label4);
@@ -199,23 +195,6 @@
             TabAgregarModificar.Size = new Size(574, 263);
             TabAgregarModificar.TabIndex = 1;
             TabAgregarModificar.Text = "Agregar/Modificar";
-            // 
-            // CbMovimientos
-            // 
-            CbMovimientos.FormattingEnabled = true;
-            CbMovimientos.Location = new Point(131, 100);
-            CbMovimientos.Name = "CbMovimientos";
-            CbMovimientos.Size = new Size(350, 23);
-            CbMovimientos.TabIndex = 11;
-            // 
-            // label5
-            // 
-            label5.AutoSize = true;
-            label5.Location = new Point(55, 103);
-            label5.Name = "label5";
-            label5.Size = new Size(75, 15);
-            label5.TabIndex = 10;
-            label5.Text = "Movimiento:";
             // 
             // BtnCancelar
             // 
@@ -258,7 +237,7 @@
             // label2
             // 
             label2.AutoSize = true;
-            label2.Location = new Point(69, 65);
+            label2.Location = new Point(64, 103);
             label2.Name = "label2";
             label2.Size = new Size(61, 15);
             label2.TabIndex = 5;
@@ -267,7 +246,7 @@
             // label1
             // 
             label1.AutoSize = true;
-            label1.Location = new Point(71, 27);
+            label1.Location = new Point(71, 52);
             label1.Name = "label1";
             label1.Size = new Size(54, 15);
             label1.TabIndex = 4;
@@ -291,14 +270,14 @@
             // 
             // TxtCategoria
             // 
-            TxtCategoria.Location = new Point(131, 62);
+            TxtCategoria.Location = new Point(131, 100);
             TxtCategoria.Name = "TxtCategoria";
             TxtCategoria.Size = new Size(350, 23);
             TxtCategoria.TabIndex = 1;
             // 
             // TxtNombre
             // 
-            TxtNombre.Location = new Point(131, 24);
+            TxtNombre.Location = new Point(131, 49);
             TxtNombre.Name = "TxtNombre";
             TxtNombre.Size = new Size(350, 23);
             TxtNombre.TabIndex = 0;
@@ -358,7 +337,5 @@
         private Button BtnGuardar;
         private TextBox TxtBuscar;
         private Button BtnBuscar;
-        private Label label5;
-        private ComboBox CbMovimientos;
     }
 }

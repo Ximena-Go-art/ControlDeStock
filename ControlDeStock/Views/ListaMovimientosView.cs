@@ -59,84 +59,89 @@ namespace ControlDeStock.Views
             CbProductos.SelectedIndex = -1;
         }
 
+        private void ConfigurarGrillaMovimientos()
+        {
+            if (GridMovimientosLista.Columns.Contains("_id"))
+                GridMovimientosLista.Columns["_id"].Visible = false;
+            if (GridMovimientosLista.Columns.Contains("producto"))
+                GridMovimientosLista.Columns["producto"].Visible = false;
+            if (GridMovimientosLista.Columns.Contains("NombreProducto"))
+                GridMovimientosLista.Columns["NombreProducto"].HeaderText = "Producto";
+        }
+
         //--*-- Método para obtener los productos y mostrarlos en la grilla --*--//
         private async Task ObtenemosLosMovimientos()
         {
-
-            movimiento = await movimientoService.GetAllAsync()
-                  ?? new List<Movimiento>();
-
-            if (productos.Count == 0)
+            try
             {
-                productos = await productoService.GetAllAsync()
-                            ?? new List<Producto>();
-            }
+                movimiento = await movimientoService.GetAllAsync()
+                      ?? new List<Movimiento>();
 
-            foreach (var mov in movimiento)
+                if (productos.Count == 0)
+                {
+                    productos = await productoService.GetAllAsync()
+                                ?? new List<Producto>();
+                }
+
+                foreach (var mov in movimiento)
+                {
+                    var prod = productos.FirstOrDefault(p => p._id == mov.producto);
+                    mov.NombreProducto = prod != null ? prod.nombre : "Producto no encontrado";
+                }
+
+                GridMovimientosLista.DataSource = null;
+                GridMovimientosLista.DataSource = movimiento;
+                ConfigurarGrillaMovimientos();
+            }
+            catch (Exception ex)
             {
-                var prod = productos.FirstOrDefault(p => p._id == mov.producto);
-
-                mov.NombreProducto = prod != null
-                    ? prod.nombre
-                    : "Producto no encontrado";
+                MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-
-            GridMovimientosLista.DataSource = null;
-            GridMovimientosLista.DataSource = movimiento;
-
-            GridMovimientosLista.Columns["_id"].Visible = false;
-            GridMovimientosLista.Columns["producto"].Visible = false;
-
-            GridMovimientosLista.Columns["NombreProducto"].HeaderText = "Producto";
-
         }
 
         //--*-- Método para eliminar un producto seleccionado en la grilla --*--//
                 private async void BtnEliminar_Click(object sender, EventArgs e)
         {
-            if (GridMovimientosLista.RowCount > 0 &&
-        GridMovimientosLista.SelectedRows.Count > 0)
+            try
             {
-
-                Movimiento movimientoSeleccionado =
-                    (Movimiento)GridMovimientosLista.SelectedRows[0].DataBoundItem;
-                
-
-                if (movimientoSeleccionado._id is null)
+                if (GridMovimientosLista.RowCount > 0 && GridMovimientosLista.SelectedRows.Count > 0)
                 {
-                    MessageBox.Show("El movimiento no tiene un ID válido");
-                    return;
-                }
+                    Movimiento movimientoSeleccionado = (Movimiento)GridMovimientosLista.SelectedRows[0].DataBoundItem;
 
-                var respuesta = MessageBox.Show(
-                    "¿Desea eliminar este movimiento?",
-                    "Confirmar eliminación",
-                    MessageBoxButtons.YesNo,
-                    MessageBoxIcon.Question);
-
-                if (respuesta == DialogResult.Yes)
-                {
-                    Producto? productoAfectado = productos.FirstOrDefault(p => p._id == movimientoSeleccionado.producto);
-                    int deltaOriginal = ObtenerDeltaStock(movimientoSeleccionado.tipo_movimiento, movimientoSeleccionado.cantidad);
-                    int deltaReversion = -deltaOriginal;
-
-                    if (productoAfectado != null && deltaReversion != 0)
+                    if (movimientoSeleccionado._id is null)
                     {
-                        if (!AplicarDeltaAStock(productoAfectado, deltaReversion))
+                        MessageBox.Show("El movimiento no tiene un ID válido");
+                        return;
+                    }
+
+                    var respuesta = MessageBox.Show("¿Desea eliminar este movimiento?", "Confirmar eliminación", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                    if (respuesta == DialogResult.Yes)
+                    {
+                        Producto? productoAfectado = productos.FirstOrDefault(p => p._id == movimientoSeleccionado.producto);
+                        int deltaOriginal = ObtenerDeltaStock(movimientoSeleccionado.tipo_movimiento, movimientoSeleccionado.cantidad);
+                        int deltaReversion = -deltaOriginal;
+
+                        if (productoAfectado != null && deltaReversion != 0)
                         {
-                            MessageBox.Show("No se puede eliminar: el stock quedaría negativo.");
-                            return;
+                            if (!AplicarDeltaAStock(productoAfectado, deltaReversion))
+                            {
+                                MessageBox.Show("No se puede eliminar: el stock quedaría negativo.");
+                                return;
+                            }
+                            await productoService.UpdateAsync(productoAfectado);
                         }
-                        await productoService.UpdateAsync(productoAfectado);
-                    }
 
-                    if (await movimientoService.DeleteAsync(movimientoSeleccionado._id))
-                    {
-                        MessageBox.Show("Movimiento eliminado correctamente");
-                        await ObtenemosLosMovimientos();
+                        if (await movimientoService.DeleteAsync(movimientoSeleccionado._id))
+                        {
+                            MessageBox.Show("Movimiento eliminado correctamente");
+                            await ObtenemosLosMovimientos();
+                        }
                     }
                 }
-
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 //*--*-- Método para navegar a la pestaña de agregar/modificar producto --*--*/    
@@ -340,7 +345,9 @@ namespace ControlDeStock.Views
                     (m.NombreProducto ?? "").ToLowerInvariant().Contains(filtro))
                 .ToList();
 
+            GridMovimientosLista.DataSource = null;
             GridMovimientosLista.DataSource = movimientosFiltrados;
+            ConfigurarGrillaMovimientos();
         }
 
         private void TxtBuscar_TextChanged(object sender, EventArgs e)

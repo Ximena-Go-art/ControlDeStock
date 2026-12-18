@@ -25,7 +25,8 @@ namespace ControlDeStock.Services
                 }
                 else
                 {
-                    throw new Exception("Error al obtener las peliculas");
+                    string errorDetalle = await response.Content.ReadAsStringAsync();
+                    throw new Exception($"Error al obtener los productos. Respuesta API: {errorDetalle}");
                 }
             }
         }
@@ -81,7 +82,8 @@ namespace ControlDeStock.Services
                 }
                 else
                 {
-                    throw new Exception("Error al agregar la pelicula");
+                    string errorDetalle = await response.Content.ReadAsStringAsync();
+                    throw new Exception($"Error al agregar el producto. Respuesta API: {errorDetalle}");
                 }
             }
         }

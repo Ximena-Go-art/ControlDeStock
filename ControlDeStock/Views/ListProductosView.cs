@@ -32,53 +32,66 @@ namespace ControlDeStock.Views
         
 
         //--*-- Método para obtener los productos y mostrarlos en la grilla --*--//
+        private void ConfigurarGrillaProductos()
+        {
+            if (GridProductosList.Columns.Contains("_id"))
+                GridProductosList.Columns["_id"].Visible = false;
+        }
+
         private async Task ObtenemosLosProductos()
         {
-            productos = await productoService.GetAllAsync() ?? new List<Producto>();
-            GridProductosList.DataSource = productos;
-            // Ocultar propiedades internas
-            GridProductosList.Columns["_id"].Visible = false;
-
+            try
+            {
+                productos = await productoService.GetAllAsync() ?? new List<Producto>();
+                GridProductosList.DataSource = null;
+                GridProductosList.DataSource = productos;
+                ConfigurarGrillaProductos();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
 
         //--*-- Método para eliminar un producto seleccionado en la grilla --*--//
         private async void BtnEliminar_Click(object sender, EventArgs e)
         {
-            //--*-- Controlamos que haya productos en la grilla y que se haya seleccionado al menos una fila antes de intentar eliminar. --*--//
-            if (GridProductosList.RowCount > 0 && GridProductosList.SelectedRows.Count > 0)
+            try
             {
-                //--*-- Obtenemos el producto seleccionado de la grilla.--*--//
-                Producto productoSeleccionado = (Producto)GridProductosList.SelectedRows[0].DataBoundItem;
-
-                //--*-- Validamos que el _id no sea nulo antes de continuar --*--//
-                if (productoSeleccionado._id is null)
+                if (GridProductosList.RowCount > 0 && GridProductosList.SelectedRows.Count > 0)
                 {
-                    MessageBox.Show("El producto seleccionado no tiene un identificador válido.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    return;
+                    Producto productoSeleccionado = (Producto)GridProductosList.SelectedRows[0].DataBoundItem;
+
+                    if (productoSeleccionado._id is null)
+                    {
+                        MessageBox.Show("El producto seleccionado no tiene un identificador válido.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        return;
+                    }
+
+                    var respuesta = MessageBox.Show($"¿Está seguro de que desea eliminar {productoSeleccionado.nombre}", "Confirmar eliminación", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+
+                    if (respuesta == DialogResult.Yes)
+                    {
+                        if (await productoService.DeleteAsync(productoSeleccionado._id))
+                        {
+                            MessageBox.Show("Producto eliminado correctamente.", "Eliminación exitosa", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                            await ObtenemosLosProductos();
+                        }
+                        else
+                        {
+                            MessageBox.Show("Error al eliminar el producto.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        }
+                    }
                 }
-
-                //--*-- Mostramos un mensaje de confirmación antes de eliminar el producto.--*--//
-                var respuesta = MessageBox.Show($"¿Está seguro de que desea eliminar {productoSeleccionado.nombre}", "Confirmar eliminación", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-
-                if (respuesta == DialogResult.Yes)
+                else
                 {
-                    //--*-- Si el usuario confirma la eliminación, procedemos a eliminar el producto. --*--//
-                    if (await productoService.DeleteAsync(productoSeleccionado._id))
-                    {
-                        MessageBox.Show("Producto eliminado correctamente.", "Eliminación exitosa", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                        await ObtenemosLosProductos(); // Llamamos al método para obtener los productos y mostrar la grilla actualizada.
-                    }
-                    else
-                    {
-                        MessageBox.Show("Error al eliminar el producto.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                    }
-
+                    MessageBox.Show("Por favor, seleccione un producto para eliminar.", "No se ha seleccionado ningún producto", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
-            else
+            catch (Exception ex)
             {
-                MessageBox.Show("Por favor, seleccione un producto para eliminar.", "No se ha seleccionado ningún producto", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -111,7 +124,7 @@ namespace ControlDeStock.Views
                     _id = productoModificado?._id ?? null,
                     nombre = TxtNombre.Text,
                     categoria = TxtCategoria.Text,
-                    presio = (int)NumPrecio.Value,
+                    precio = (int)NumPrecio.Value,
                     stock_actual = (int)NumStockActual.Value
                 };
 
@@ -163,7 +176,7 @@ namespace ControlDeStock.Views
                 productoModificado = (Producto)GridProductosList.SelectedRows[0].DataBoundItem;//
                 TxtNombre.Text = productoModificado.nombre;
                 TxtCategoria.Text = productoModificado.categoria;
-                NumPrecio.Value = productoModificado.presio;
+                NumPrecio.Value = productoModificado.precio;
                 NumStockActual.Value = productoModificado.stock_actual;
                 TabGeneral.SelectTab("TabAgregarModificar");
 
@@ -186,7 +199,9 @@ namespace ControlDeStock.Views
                 .Where(p => (p.nombre ?? "").ToLowerInvariant().Contains(filtro) ||
                             (p.categoria ?? "").ToLowerInvariant().Contains(filtro))
                 .ToList();
+            GridProductosList.DataSource = null;
             GridProductosList.DataSource = productosFiltrados;
+            ConfigurarGrillaProductos();
         }
 
         private void TxtBuscar_TextChanged(object sender, EventArgs e)
